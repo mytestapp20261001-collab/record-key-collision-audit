@@ -11,15 +11,16 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def main():
-    metadata = json.loads((ROOT / 'docs/MIGRATION.json').read_text())
+    metadata = json.loads((ROOT / 'docs/MIGRATION.json').read_text(encoding='utf-8'))
     records = []
     with tempfile.TemporaryDirectory(prefix=metadata['slug'] + '-readme-') as work:
         for case in metadata['readme_checks']:
             args = [arg.replace('{work}', work) for arg in case['args']]
             command = [sys.executable, '-B', *args]
             run = subprocess.run(command, cwd=ROOT, input=case.get('stdin', ''),
-                                 capture_output=True, text=True, timeout=120,
-                                 env={**os.environ, 'PYTHONDONTWRITEBYTECODE': '1'})
+                                 capture_output=True, encoding='utf-8', timeout=120,
+                                 env={**os.environ, 'PYTHONDONTWRITEBYTECODE': '1',
+                                      'PYTHONIOENCODING': 'utf-8'})
             valid = run.returncode == case['expected_exit'] and not run.stderr
             outputs = []
             rest = run.stdout.strip()
