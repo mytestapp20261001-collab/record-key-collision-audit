@@ -30,5 +30,13 @@ jobs:
         run: python -B scripts/validate_release.py
       - name: Run README synthetic examples and CLI checks
         run: python -B scripts/run_readme_checks.py
+      - name: Check maintenance scripts without a UTF-8 locale
+        env:
+          LC_ALL: C
+          PYTHONUTF8: '0'
+          PYTHONWARNDEFAULTENCODING: '1'
+        run: |
+          python -B -W error::EncodingWarning scripts/validate_release.py
+          python -B -W error::EncodingWarning scripts/run_readme_checks.py
       - name: Confirm tests did not modify tracked files
         run: git diff --exit-code
