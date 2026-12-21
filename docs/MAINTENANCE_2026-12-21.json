@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "repository_id": 1412860465,
+  "base_commit": "e4dfe2cb4390c0235b22f6d7c85981e0d783c9ca",
+  "changes": [
+    {
+      "path": "README.md",
+      "original_sha256": "ae55ac84f0a13e49b8377f5cd7d687784d7ef3345578cc80928ceff24a6c7408",
+      "current_sha256": "ad15d156e27b7f1edeeafdb9b08fab2cc50fda8deafbed5fbda49d6a3a99d73e",
+      "reason": "Clarify which strings are numeric and when selected key types are checked; no behavior change."
+    },
+    {
+      "path": "SKILL.md",
+      "original_sha256": "cccf8d688c246923267eb8af09051e103c1742d88a381184ab4d423530595558",
+      "current_sha256": "d06d55f544c0391b990b1cdf34f8fee5776f56878337d6536962e0f9ee86f691",
+      "reason": "Clarify which strings are numeric and when selected key types are checked; no behavior change."
+    }
+  ]
+}

@@ -35,6 +35,31 @@ def maintenance_hashes(record, maintenance):
     return expected
 
 
+def apply_documentation_receipt(expected):
+    receipt_path = ROOT / 'docs/MAINTENANCE_2026-12-21.json'
+    if receipt_path.is_symlink():
+        raise ValueError('documentation receipt must not be a symlink')
+    receipt = json.loads(receipt_path.read_text(encoding='utf-8'))
+    if (type(receipt.get('schema_version')) is not int or receipt['schema_version'] != 1
+            or type(receipt.get('repository_id')) is not int or receipt['repository_id'] != REPOSITORY_ID
+            or receipt.get('base_commit') != 'e4dfe2cb4390c0235b22f6d7c85981e0d783c9ca'
+            or not isinstance(receipt.get('changes'), list)):
+        raise ValueError('invalid documentation receipt')
+    pending = {'README.md', 'SKILL.md'}
+    for change in receipt['changes']:
+        path = change.get('path')
+        new_hash = change.get('current_sha256')
+        if (path not in pending or change.get('original_sha256') != expected[path]
+                or not isinstance(new_hash, str) or not re.fullmatch(r'[0-9a-f]{64}', new_hash)
+                or new_hash == expected[path]
+                or not isinstance(change.get('reason'), str) or not change['reason'].strip()):
+            raise ValueError('invalid documentation change')
+        pending.remove(path)
+        expected[path] = new_hash
+    if pending:
+        raise ValueError('missing documentation change')
+
+
 def main():
     record = json.loads((ROOT / 'docs/MIGRATION.json').read_text(encoding='utf-8'))
     errors = []
@@ -42,7 +67,8 @@ def main():
     try:
         receipt = json.loads(receipt_path.read_text(encoding='utf-8')) if receipt_path.exists() else None
         expected = maintenance_hashes(record, receipt)
-    except (ValueError, TypeError, AttributeError, KeyError):
+        apply_documentation_receipt(expected)
+    except (OSError, ValueError, TypeError, AttributeError, KeyError):
         print(json.dumps({'tool': record['slug'], 'valid': False,
                           'errors': ['invalid maintenance receipt']}))
         return 1

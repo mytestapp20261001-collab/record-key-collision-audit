@@ -40,7 +40,7 @@ Input is a nonempty JSON array of objects. Repeat `--key` to choose 1 to 20 dire
 
 Normalization is explicit:
 - `typed` (default): strings, booleans, integers, and JSON decimal numbers are distinct types; equal decimals such as 1.0/1.00 collide within the decimal type.
-- `number`: finite numeric strings and numeric values share a decimal value. Booleans and null remain distinct; nonnumeric strings remain exact strings.
+- `number`: numeric values and strings written as ASCII decimals (optionally signed or in scientific notation, with no surrounding whitespace) share a decimal value within the limits below. For example, `"+1e0"` equals numeric `1`, but `" 1 "` and `"１"` remain exact strings. Booleans and null remain distinct.
 - `text`: strings undergo NFC, then casefold, then trim. Numbers become canonical fixed-point strings with trailing fractional zeros removed. This intentionally makes numeric 1 and string `"1"` collide, while string `"1.0"` remains different. Booleans and null remain distinct. Casefold output is not normalized a second time.
 
 The report provides eligible/skipped rows, unique keys, collision groups, duplicate rows (rows after each group's first), and exact unordered collision pairs. Pair counts use incremental group frequencies, never quadratic pair enumeration. Findings identify row positions and the first matching row, not field names or values. The tool does not modify records, generate a new ID, or prove database constraint compatibility.
@@ -57,7 +57,7 @@ All input files must be regular files, UTF-8 encoded, and no larger than 8 MiB e
 
 ## Tool-specific limits and non-goals
 
-1 to 50,000 records. Keys must be scalar; arrays/objects in selected fields are input errors. Key strings are at most 65,536 characters. Numeric strings selected for number normalization are at most 128 characters; numbers at most 100 coefficient digits and absolute decimal exponent 100. Unknown normalization/null policies fail closed. Parsed JSON rejects duplicate object members, NaN, and Infinity.
+1 to 50,000 records. In rows that reach key comparison, selected fields must be scalar; an array or object is an input error. Rows excluded for missing fields or by the null policy are skipped before checking the other key components. Key strings are at most 65,536 characters. Numeric strings selected for number normalization are at most 128 characters; numbers at most 100 coefficient digits and absolute decimal exponent 100. Unknown normalization/null policies fail closed. Parsed JSON rejects duplicate object members, NaN, and Infinity.
 
 ## Python API
 
